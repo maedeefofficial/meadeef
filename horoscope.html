@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ดูดวงราศี — ดาวทำนาย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1118;
+    --parchment: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --gold-pale: #faf5e8;
+    --muted: #7a6e62;
+    --border: rgba(201,168,76,0.3);
+    --card-bg: rgba(255,252,244,0.95);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--ink);
+    font-family: 'Sarabun', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, #2d1b3d 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, #1a2340 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, #0d0a1a 0%, #0a0810 100%);
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--min, 0.1); }
+    50% { opacity: var(--max, 0.8); }
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 50px 0 30px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ornament-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold));
+    max-width: 60px;
+  }
+  .ornament-line.right {
+    background: linear-gradient(to left, transparent, var(--gold));
+  }
+  .ornament-star {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+  .logo {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(28px, 8vw, 36px);
+    color: var(--parchment);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+  .subtitle {
+    font-size: 14px;
+    color: rgba(245,240,232,0.5);
+    letter-spacing: 0.05em;
+    font-weight: 300;
+  }
+
+  /* Input card */
+  .input-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+    animation: fadeUp 0.9s ease 0.2s both;
+  }
+  .input-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .date-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--gold-pale);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .date-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+  }
+  .btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 15px;
+    background: var(--gold);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
+    pointer-events: none;
+  }
+  .btn:hover { background: #b8944a; }
+  .btn:active { transform: scale(0.98); }
+
+  /* Result */
+  .result-section {
+    display: none;
+    animation: fadeUp 0.6s ease both;
+  }
+  .result-section.show { display: block; }
+
+  .zodiac-banner {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .zodiac-symbol {
+    font-size: 64px;
+    line-height: 1;
+    margin-bottom: 10px;
+    display: block;
+    animation: symbolFloat 3s ease-in-out infinite;
+  }
+  @keyframes symbolFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .zodiac-name {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .zodiac-date-range {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .divider-ornament {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .divider-ornament::before,
+  .divider-ornament::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .divider-ornament span {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+  }
+
+  /* Fortune cards */
+  .fortune-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .fortune-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .fortune-card:nth-child(1) { animation-delay: 0.1s; }
+  .fortune-card:nth-child(2) { animation-delay: 0.2s; }
+  .fortune-card:nth-child(3) { animation-delay: 0.3s; }
+  .fortune-card:nth-child(4) { animation-delay: 0.4s; }
+  .fortune-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+  .fortune-category {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .fortune-stars {
+    color: var(--gold);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .fortune-text {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* Main fortune */
+  .main-fortune {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.6s ease 0.5s both;
+  }
+  .main-fortune-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .main-fortune-icon {
+    width: 36px; height: 36px;
+    background: var(--gold-pale);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .main-fortune-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .main-fortune-body {
+    font-size: 14px;
+    line-height: 1.85;
+    color: #3d3530;
+    font-weight: 300;
+  }
+  .highlight-number {
+    display: inline-block;
+    background: var(--gold-pale);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-family: 'Libre Baskerville', serif;
+    font-weight: 700;
+    color: #8a6a1e;
+    font-size: 13px;
+  }
+
+  /* Lucky section */
+  .lucky-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.6s ease 0.6s both;
+  }
+  .lucky-card {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+  .lucky-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .lucky-value {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .lucky-color-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    margin: 0 auto;
+    border: 2px solid var(--border);
+  }
+
+  /* Advice */
+  .advice-card {
+    background: linear-gradient(135deg, #1e1530, #2a1f45);
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.6s ease 0.7s both;
+  }
+  .advice-header {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .advice-text {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--gold-light);
+    line-height: 1.8;
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    color: rgba(245,240,232,0.5);
+    border: 1px solid rgba(245,240,232,0.2);
+    border-radius: 10px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeUp 0.6s ease 0.8s both;
+    letter-spacing: 0.05em;
+  }
+  .reset-btn:hover {
+    background: rgba(245,240,232,0.08);
+    color: rgba(245,240,232,0.8);
+    border-color: rgba(245,240,232,0.35);
+  }
+
+  /* Date display */
+  .today-date {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: rgba(245,240,232,0.35);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease 0.15s both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="page">
+  <header class="header">
+    <div class="header-ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-star"></div>
+      <div class="ornament-star" style="opacity:0.5;transform:rotate(45deg) scale(0.6)"></div>
+      <div class="ornament-star"></div>
+      <div class="ornament-line right"></div>
+    </div>
+    <div class="logo">Celestial Oracle</div>
+    <h1>ดาว<em>ทำนาย</em></h1>
+    <p class="subtitle">คำทำนายจากดวงดาวประจำวันนี้</p>
+  </header>
+
+  <div class="today-date" id="todayDate"></div>
+
+  <div class="input-card" id="inputCard">
+    <div class="input-label">วันเกิดของคุณ</div>
+    <input type="date" class="date-input" id="birthDate" />
+    <button class="btn" onclick="reveal()">✦ ดูดวงของฉัน</button>
+  </div>
+
+  <div class="result-section" id="result"></div>
+</div>
+
+<script>
+const ZODIACS = [
+  { name:'ราศีมังกร', en:'Capricorn', symbol:'♑', start:[12,22], end:[1,19], element:'ดิน', planet:'ดาวเสาร์' },
+  { name:'ราศีกุมภ์', en:'Aquarius', symbol:'♒', start:[1,20], end:[2,18], element:'ลม', planet:'ดาวยูเรนัส' },
+  { name:'ราศีมีน', en:'Pisces', symbol:'♓', start:[2,19], end:[3,20], element:'น้ำ', planet:'ดาวเนปจูน' },
+  { name:'ราศีเมษ', en:'Aries', symbol:'♈', start:[3,21], end:[4,19], element:'ไฟ', planet:'ดาวอังคาร' },
+  { name:'ราศีพฤษภ', en:'Taurus', symbol:'♉', start:[4,20], end:[5,20], element:'ดิน', planet:'ดาวศุกร์' },
+  { name:'ราศีเมถุน', en:'Gemini', symbol:'♊', start:[5,21], end:[6,20], element:'ลม', planet:'ดาวพุธ' },
+  { name:'ราศีกรกฎ', en:'Cancer', symbol:'♋', start:[6,21], end:[7,22], element:'น้ำ', planet:'ดวงจันทร์' },
+  { name:'ราศีสิงห์', en:'Leo', symbol:'♌', start:[7,23], end:[8,22], element:'ไฟ', planet:'ดวงอาทิตย์' },
+  { name:'ราศีกันย์', en:'Virgo', symbol:'♍', start:[8,23], end:[9,22], element:'ดิน', planet:'ดาวพุธ' },
+  { name:'ราศีตุลย์', en:'Libra', symbol:'♎', start:[9,23], end:[10,22], element:'ลม', planet:'ดาวศุกร์' },
+  { name:'ราศีพิจิก', en:'Scorpio', symbol:'♏', start:[10,23], end:[11,21], element:'น้ำ', planet:'ดาวพลูโต' },
+  { name:'ราศีธนู', en:'Sagittarius', symbol:'♐', start:[11,22], end:[12,21], element:'ไฟ', planet:'ดาวพฤหัส' },
+];
+
+const FORTUNES = {
+  'Aries': {
+    overall: 'พลังงานของท่านพุ่งสูงในวันนี้ ดาวอังคารส่งแรงหนุนให้ท่านกล้าหาญ การตัดสินใจที่รอดูมานาน เหมาะแก่การลงมือทำในช่วงนี้ โชคชะตาเอื้ออำนวยต่อผู้ที่กล้าเริ่มต้น',
+    love: { stars: 4, text: 'ความรักสดใส คนใกล้ชิดจะประทับใจท่าน' },
+    work: { stars: 5, text: 'โอกาสใหม่กำลังเข้ามา เตรียมรับมือให้ดี' },
+    money: { stars: 3, text: 'ระวังค่าใช้จ่ายที่ไม่จำเป็น' },
+    health: { stars: 4, text: 'สุขภาพแข็งแรง แต่ควรพักผ่อนให้เพียงพอ' },
+    lucky: { number: 7, color: '#e74c3c', colorName: 'แดง', time: '14:00–16:00' },
+    advice: 'วันนี้เหมาะกับการเริ่มต้นสิ่งใหม่ ทุ่มเทอย่างเต็มที่ แต่อย่าลืมรับฟังความคิดเห็นของผู้อื่นด้วย'
+  },
+  'Taurus': {
+    overall: 'ดาวศุกร์โคจรผ่านราศีของท่าน นำมาซึ่งความสุขและความงดงาม ความสัมพันธ์ต่างๆ ดำเนินไปด้วยดี การลงทุนด้านความรู้จะให้ผลดีในระยะยาว',
+    love: { stars: 5, text: 'ช่วงเวลาทองแห่งความรัก ใช้เวลาดีๆ กับคนสำคัญ' },
+    work: { stars: 3, text: 'งานราบรื่น อาจมีงานพิเศษเพิ่มเข้ามา' },
+    money: { stars: 4, text: 'การเงินมั่นคง เหมาะแก่การออมทรัพย์' },
+    health: { stars: 4, text: 'สุขภาพดี แต่ควรออกกำลังกายสม่ำเสมอ' },
+    lucky: { number: 6, color: '#27ae60', colorName: 'เขียว', time: '10:00–12:00' },
+    advice: 'ความอดทนและความมุ่งมั่นคือกุญแจสำคัญของท่าน วันนี้เป็นวันที่ดีสำหรับการปรับความสัมพันธ์'
+  },
+  'Gemini': {
+    overall: 'ดาวพุธส่งพลังการสื่อสารที่แหลมคมให้ท่าน ความคิดสร้างสรรค์พุ่งสูง เหมาะกับการนำเสนองาน พูดคุย และสร้างเครือข่ายใหม่ๆ',
+    love: { stars: 3, text: 'ต้องสื่อสารให้ชัดเจน อย่าปล่อยให้เกิดความเข้าใจผิด' },
+    work: { stars: 5, text: 'ไอเดียเยี่ยมยอด เหมาะนำเสนองานวันนี้' },
+    money: { stars: 3, text: 'ระวังการตัดสินใจเร็วเกินไป' },
+    health: { stars: 3, text: 'ระวังความเครียด ให้เวลากับตัวเองบ้าง' },
+    lucky: { number: 5, color: '#f39c12', colorName: 'เหลือง', time: '09:00–11:00' },
+    advice: 'ใช้พลังการสื่อสารของท่านอย่างชาญฉลาด คำพูดดีๆ วันนี้สามารถเปลี่ยนชีวิตได้'
+  },
+  'Cancer': {
+    overall: 'ดวงจันทร์ซึ่งเป็นดาวประจำราศีของท่าน ส่งแรงสนับสนุนด้านอารมณ์และครอบครัว บ้านและคนรักคือแหล่งพลังงานที่แท้จริงในวันนี้',
+    love: { stars: 5, text: 'ความรักอบอุ่นลึกซึ้ง บอกรักคนสำคัญเสียวันนี้' },
+    work: { stars: 3, text: 'ทำงานได้ แต่ใจยังอยู่กับบ้าน' },
+    money: { stars: 4, text: 'การเก็บออมและการลงทุนระยะยาวเป็นทิศทางที่ดี' },
+    health: { stars: 4, text: 'สุขภาพจิตดีเยี่ยม รู้สึกมีพลัง' },
+    lucky: { number: 2, color: '#bdc3c7', colorName: 'เทาเงิน', time: '19:00–21:00' },
+    advice: 'ฟังใจตัวเองและคนรอบข้าง ความเมตตาและความอ่อนโยนคือพลังยิ่งใหญ่ของท่าน'
+  },
+  'Leo': {
+    overall: 'ดวงอาทิตย์ส่องแสงแรงกล้าให้ราศีสิงห์ในวันนี้ ท่านดูเด่นและน่าประทับใจ โอกาสที่จะแสดงความสามารถกำลังมาถึง อย่าปล่อยให้ผ่านไป',
+    love: { stars: 4, text: 'เสน่ห์ท่วมท้น คนรักหรือคนสนใจจะชื่นชมท่าน' },
+    work: { stars: 5, text: 'วันแห่งการแสดงผลงาน ผู้ใหญ่จับตามอง' },
+    money: { stars: 4, text: 'รายได้เพิ่ม แต่อย่าฟุ่มเฟือยจนเกินไป' },
+    health: { stars: 5, text: 'พลังงานล้นเหลือ วันนี้ทำอะไรก็ได้ผลดี' },
+    lucky: { number: 1, color: '#f1c40f', colorName: 'ทอง', time: '12:00–14:00' },
+    advice: 'ความมั่นใจของท่านดึงดูดโอกาส วันนี้เหมาะกับการนำและสร้างแรงบันดาลใจให้ผู้อื่น'
+  },
+  'Virgo': {
+    overall: 'ดาวพุธหนุนให้การวิเคราะห์และการวางแผนแม่นยำเป็นพิเศษ รายละเอียดที่ท่านใส่ใจจะนำมาซึ่งผลลัพธ์ที่ยอดเยี่ยม ความอดทนคือกุญแจ',
+    love: { stars: 3, text: 'อาจขัดแย้งเล็กน้อย ใจเย็นและพูดคุยกันดีๆ' },
+    work: { stars: 5, text: 'งานละเอียดที่รออยู่ วันนี้เสร็จสมบูรณ์แน่นอน' },
+    money: { stars: 5, text: 'การวางแผนการเงินวันนี้จะให้ผลดีมาก' },
+    health: { stars: 3, text: 'ระวังความเครียดสะสม ควรออกกำลังกาย' },
+    lucky: { number: 4, color: '#8e44ad', colorName: 'ม่วง', time: '08:00–10:00' },
+    advice: 'ความสมบูรณ์แบบคือพลังของท่าน แต่อย่าลืมยืดหยุ่นบ้าง ไม่มีอะไรสมบูรณ์ 100%'
+  },
+  'Libra': {
+    overall: 'ดาวศุกร์ส่งความสมดุลและความสวยงามให้ราศีตุลย์ ความสัมพันธ์ทุกด้านดำเนินไปอย่างราบรื่น ความเป็นธรรมและความสุภาพของท่านจะได้รับการยอมรับ',
+    love: { stars: 5, text: 'ช่วงเวลาพิเศษสำหรับคู่รัก ทำสิ่งดีๆ ให้กัน' },
+    work: { stars: 4, text: 'การประสานงานและการเจรจาราบรื่นมาก' },
+    money: { stars: 3, text: 'ระวังใจอ่อนกับการซื้อของที่ไม่จำเป็น' },
+    health: { stars: 4, text: 'สุขภาพดี จิตใจสงบสุข' },
+    lucky: { number: 6, color: '#3498db', colorName: 'ฟ้า', time: '15:00–17:00' },
+    advice: 'ความสมดุลคือศิลปะของท่าน วันนี้เป็นวันที่ดีมากสำหรับการสร้างความสัมพันธ์'
+  },
+  'Scorpio': {
+    overall: 'ดาวพลูโตปลุกพลังลึกในตัวท่าน สัญชาตญาณแม่นยำเป็นพิเศษวันนี้ ความลับหรือสิ่งที่ซ่อนเร้นอาจถูกเปิดเผย เตรียมรับการเปลี่ยนแปลง',
+    love: { stars: 4, text: 'ความรู้สึกลึกซึ้ง การเชื่อมต่อทางใจแน่นแฟ้น' },
+    work: { stars: 4, text: 'สัญชาตญาณธุรกิจแม่นยำ ใช้ให้เป็นประโยชน์' },
+    money: { stars: 5, text: 'โอกาสทองทางการเงิน แต่ต้องศึกษาให้ดีก่อน' },
+    health: { stars: 3, text: 'ระวังนอนดึก พักผ่อนให้เพียงพอ' },
+    lucky: { number: 8, color: '#2c3e50', colorName: 'กรมท่า', time: '21:00–23:00' },
+    advice: 'ความลึกลับคือเสน่ห์ของท่าน วันนี้ให้เชื่อใจสัญชาตญาณ แต่อย่าละเลยตรรกะ'
+  },
+  'Sagittarius': {
+    overall: 'ดาวพฤหัสส่งพลังแห่งความโชคดีและการขยายขอบเขต ความฝันและเป้าหมายใหญ่ดูเป็นไปได้ในวันนี้ ออกเดินทางหรือเรียนรู้สิ่งใหม่',
+    love: { stars: 3, text: 'รักอิสระเกินไป อาจทำให้คนรักน้อยใจ' },
+    work: { stars: 5, text: 'ความคิดสร้างสรรค์เปล่งประกาย โอกาสใหม่มา' },
+    money: { stars: 4, text: 'โชคลาภพอประมาณ ระวังอย่าเสี่ยงมากไป' },
+    health: { stars: 5, text: 'พลังเต็มเปี่ยม เหมาะกับการออกกำลังกาย' },
+    lucky: { number: 3, color: '#e67e22', colorName: 'ส้ม', time: '11:00–13:00' },
+    advice: 'จิตวิญญาณนักผจญภัยของท่านจะนำทางไปสู่สิ่งดีๆ วันนี้เปิดรับประสบการณ์ใหม่ได้เลย'
+  },
+  'Capricorn': {
+    overall: 'ดาวเสาร์ให้ความมั่นคงและความรับผิดชอบ ความพยายามที่ผ่านมาเริ่มออกดอกผล การทำงานหนักของท่านจะได้รับการยอมรับในไม่ช้า',
+    love: { stars: 3, text: 'อาจดูเย็นชาเกินไป ลองอ่อนโยนขึ้นบ้าง' },
+    work: { stars: 5, text: 'ผลงานเด่นชัด ผู้บังคับบัญชาประทับใจ' },
+    money: { stars: 5, text: 'การลงทุนระยะยาวให้ผลดี เวลานี้เหมาะมาก' },
+    health: { stars: 4, text: 'สุขภาพแข็งแรง แต่ควรยืดเหยียดกล้ามเนื้อ' },
+    lucky: { number: 8, color: '#795548', colorName: 'น้ำตาล', time: '07:00–09:00' },
+    advice: 'ความอดทนคือคุณสมบัติที่ยิ่งใหญ่ที่สุดของท่าน ยังคงเดินหน้าต่อไปอย่างมั่นคง'
+  },
+  'Aquarius': {
+    overall: 'ดาวยูเรนัสจุดประกายความคิดสร้างสรรค์และนวัตกรรม ท่านมองเห็นโลกในมุมที่ต่างออกไป ความคิดแหวกแนวของท่านคือสิ่งที่โลกต้องการ',
+    love: { stars: 4, text: 'ความสัมพันธ์แปลกใหม่น่าตื่นเต้น เปิดรับได้เลย' },
+    work: { stars: 4, text: 'ไอเดียล้ำหน้า ทีมต้องการมุมมองของท่าน' },
+    money: { stars: 3, text: 'ระวังใช้เงินกับเทคโนโลยีหรือของใหม่มากเกินไป' },
+    health: { stars: 4, text: 'จิตใจแล่นเร็ว ต้องฝึกสมาธิบ้าง' },
+    lucky: { number: 11, color: '#1abc9c', colorName: 'เขียวมรกต', time: '16:00–18:00' },
+    advice: 'ความคิดสร้างสรรค์ที่แตกต่างคือพลังของท่าน วันนี้เหมาะกับการทดลองและสร้างสรรค์'
+  },
+  'Pisces': {
+    overall: 'ดาวเนปจูนเสริมพลังจิตและความฝัน วันนี้สัญชาตญาณแม่นยำเป็นพิเศษ งานศิลปะ ดนตรี หรือการทำสมาธิจะทำให้ท่านพบความสงบและแรงบันดาลใจ',
+    love: { stars: 5, text: 'ความรักลึกซึ้งราวกับนิทาน ช่วงเวลาพิเศษ' },
+    work: { stars: 3, text: 'อาจฝันกลางวันบ้าง ให้จดโน้ตเพื่อกันลืม' },
+    money: { stars: 3, text: 'อย่าตัดสินใจเรื่องการเงินตามอารมณ์' },
+    health: { stars: 4, text: 'สุขภาพจิตดีมาก ความสงบนำพาสุขภาพดี' },
+    lucky: { number: 7, color: '#9b59b6', colorName: 'ม่วง', time: '20:00–22:00' },
+    advice: 'ความอ่อนไหวของท่านคือพระพรอันล้ำค่า วันนี้ฟังใจและเชื่อมต่อกับจิตวิญญาณ'
+  }
+};
+
+function getZodiac(month, day) {
+  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return ZODIACS[0];
+  for (let z of ZODIACS) {
+    const [sm, sd] = z.start;
+    const [em, ed] = z.end;
+    if (month === sm && day >= sd) return z;
+    if (month === em && day <= ed) return z;
+  }
+  return ZODIACS[0];
+}
+
+function stars(n) {
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+function reveal() {
+  const input = document.getElementById('birthDate').value;
+  if (!input) { alert('กรุณากรอกวันเกิดของคุณ'); return; }
+  const d = new Date(input);
+  const month = d.getMonth() + 1;
+  const day = d.getDate();
+  const zodiac = getZodiac(month, day);
+  const fortune = FORTUNES[zodiac.en];
+
+  const dateRange = `${zodiac.start[1]} ${thMonth(zodiac.start[0])} – ${zodiac.end[1]} ${thMonth(zodiac.end[0])}`;
+
+  document.getElementById('inputCard').style.display = 'none';
+
+  const result = document.getElementById('result');
+  result.innerHTML = `
+    <div class="zodiac-banner">
+      <span class="zodiac-symbol">${zodiac.symbol}</span>
+      <div class="zodiac-name">${zodiac.name}</div>
+      <div class="zodiac-date-range">${dateRange} · ${zodiac.element} · ${zodiac.planet}</div>
+      <div class="divider-ornament"><span>✦ คำทำนายวันนี้ ✦</span></div>
+      <p style="font-size:14px;color:#3d3530;line-height:1.8;text-align:left;font-weight:300">${fortune.overall}</p>
+    </div>
+
+    <div class="fortune-grid">
+      <div class="fortune-card">
+        <span class="fortune-icon">♥</span>
+        <div class="fortune-category">ความรัก</div>
+        <div class="fortune-stars">${stars(fortune.love.stars)}</div>
+        <div class="fortune-text">${fortune.love.text}</div>
+      </div>
+      <div class="fortune-card">
+        <span class="fortune-icon">◈</span>
+        <div class="fortune-category">การงาน</div>
+        <div class="fortune-stars">${stars(fortune.work.stars)}</div>
+        <div class="fortune-text">${fortune.work.text}</div>
+      </div>
+      <div class="fortune-card">
+        <span class="fortune-icon">◎</span>
+        <div class="fortune-category">การเงิน</div>
+        <div class="fortune-stars">${stars(fortune.money.stars)}</div>
+        <div class="fortune-text">${fortune.money.text}</div>
+      </div>
+      <div class="fortune-card">
+        <span class="fortune-icon">✿</span>
+        <div class="fortune-category">สุขภาพ</div>
+        <div class="fortune-stars">${stars(fortune.health.stars)}</div>
+        <div class="fortune-text">${fortune.health.text}</div>
+      </div>
+    </div>
+
+    <div class="lucky-row">
+      <div class="lucky-card">
+        <div class="lucky-label">เลขนำโชค</div>
+        <div class="lucky-value">${fortune.lucky.number}</div>
+      </div>
+      <div class="lucky-card">
+        <div class="lucky-label">สีนำโชค</div>
+        <div class="lucky-color-dot" style="background:${fortune.lucky.color}"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:5px">${fortune.lucky.colorName}</div>
+      </div>
+      <div class="lucky-card">
+        <div class="lucky-label">ช่วงเวลาดี</div>
+        <div style="font-size:13px;font-weight:500;color:var(--ink);font-family:'Libre Baskerville',serif">${fortune.lucky.time}</div>
+      </div>
+    </div>
+
+    <div class="advice-card">
+      <div class="advice-header">✦ คำแนะนำจากดวงดาว ✦</div>
+      <p class="advice-text">"${fortune.advice}"</p>
+    </div>
+
+    <button class="reset-btn" onclick="reset()">← ดูดวงใหม่</button>
+  `;
+  result.classList.add('show');
+}
+
+function reset() {
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('result').innerHTML = '';
+  document.getElementById('inputCard').style.display = 'block';
+  document.getElementById('inputCard').style.animation = 'fadeUp 0.5s ease both';
+}
+
+function thMonth(m) {
+  const months = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return months[m];
+}
+
+// Stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    width:${size}px;
+    height:${size}px;
+    --d:${2 + Math.random()*4}s;
+    --delay:${Math.random()*5}s;
+    --min:${0.05 + Math.random()*0.2};
+    --max:${0.5 + Math.random()*0.5};
+  `;
+  starsEl.appendChild(s);
+}
+
+// Today
+const now = new Date();
+const thDays = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const thMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+document.getElementById('todayDate').textContent =
+  `วัน${thDays[now.getDay()]}ที่ ${now.getDate()} ${thMonths[now.getMonth()]} พ.ศ. ${now.getFullYear() + 543}`;
+</script>
+</body>
+</html>
